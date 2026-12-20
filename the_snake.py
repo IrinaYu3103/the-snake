@@ -65,7 +65,7 @@ class GameObject:
     def draw(self):
         """Отрисовка игровых объектов."""
         raise NotImplementedError(
-            f"Метод draw не переопределён в классе {self.__class__.__name__}"
+            f'Метод draw не переопределён в классе {self.__class__.__name__}'
         )
 
     def draw_cell(self, position, color=None):
