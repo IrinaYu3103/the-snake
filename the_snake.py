@@ -64,12 +64,13 @@ class GameObject:
 
     def draw(self):
         """Отрисовка игровых объектов."""
-        raise NotImplementedError
+        raise NotImplementedError(
+            f"Метод draw не переопределён в классе {self.__class__.__name__}"
+        )
 
     def draw_cell(self, position, color=None):
         """Рисует клетку игрового объекта."""
-        if color is None:
-            color = self.body_color
+        color = color or self.body_color
 
         rect = pg.Rect(position, (GRID_SIZE, GRID_SIZE))
         pg.draw.rect(screen, color, rect)
@@ -98,10 +99,9 @@ class Apple(GameObject):
         while True:
             x = randint(0, GRID_WIDTH - 1) * GRID_SIZE
             y = randint(0, GRID_HEIGHT - 1) * GRID_SIZE
-            position = (x, y)
+            self.position = (x, y)
 
-            if position not in occupied_positions:
-                self.position = position
+            if self.position not in occupied_positions:
                 break
 
     def draw(self):
@@ -119,7 +119,7 @@ class Snake(GameObject):
     ):
         """Задаем параметры змейки: цвет, длину."""
         super().__init__(position, body_color)
-        self.positions = [position]
+        self.positions = [self.position]
         self.last = None
         self.length = 1
         self.direction = RIGHT
@@ -134,7 +134,7 @@ class Snake(GameObject):
         for position in self.positions[1:]:
             self.draw_cell(position)
 
-        self.draw_cell(self.positions[0])
+        self.draw_cell(self.get_head_position())
 
         if self.last:
             self.draw_cell(self.last, BOARD_BACKGROUND_COLOR)
@@ -157,7 +157,6 @@ class Snake(GameObject):
 
     def reset(self):
         """Возвращает змейку в начальное состояние в центре поля."""
-        screen.fill(BOARD_BACKGROUND_COLOR)
         self.positions = [self.position]
         self.length = 1
         self.direction = choice([UP, DOWN, LEFT, RIGHT])
@@ -204,6 +203,7 @@ def main():
             apple.randomize_position(snake.positions)
         elif snake.get_head_position() in snake.positions[4:]:
             snake.reset()
+            screen.fill(BOARD_BACKGROUND_COLOR)
             apple.randomize_position(snake.positions)
 
         apple.draw()
